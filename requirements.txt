@@ -10,5 +10,8 @@ psycopg2-binary
 # Lecture des fichiers de configuration
 PyYAML
 
+# Framework de tests
+pytest 
+
 # Lecture des fichiers config.ini
 # ConfigParser est intégré à Python, aucune installation nécessaire.

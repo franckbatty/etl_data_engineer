@@ -221,3 +221,21 @@ __marimo__/
 
 # base de données csv
 data/
+
+# Fichiers de configuration contenant des identifiants
+config.ini
+config.yaml
+.env
+.env.*
+
+# Autoriser le fichier modèle sans secrets
+!.env.example
+
+# Données internes et journaux Airflow
+airflow_state/
+logs/
+
+# Fichiers temporaires et sauvegardes de bases de données
+*.db
+*.db-backup
+*.backup

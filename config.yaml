@@ -1,6 +1,6 @@
 
 # ============================================================
-# CONFIGURATION PRINCIPALE DU PIPELINE ETL
+# CONFIGURATION PRINCIPALE (le plus important) DU PIPELINE ETL
 # ============================================================
 
 # Informations générales sur le pipeline ETL.
@@ -228,8 +228,7 @@ orders_updated_at_trigger: |
 # ne génère pas d'erreur de doublon.
 #
 # DO UPDATE :
-# Les informations du client existant sont actualisées.
-#
+# Les informations du client existant sont actualisées. 
 # Le trigger actualise automatiquement updated_at.
 # created_at conserve sa valeur initiale.
 

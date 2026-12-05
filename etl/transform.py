@@ -7,7 +7,7 @@ def transform_customers(customers_df):
     customers["ville"] = customers["ville"].astype("string").str.strip().str.title()
     customers["date_inscription"] = pd.to_datetime(customers["date_inscription"], errors="coerce")
     customers = customers.drop_duplicates(subset=["id_client"], keep="first")
-    return customers_df
+    return customers 
 
 def transform_orders(orders_df):
     orders = orders_df.copy()
@@ -20,4 +20,4 @@ def transform_orders(orders_df):
     # Dédupliquer les commandes par identifiant.
     orders = orders.drop_duplicates(subset=["id_commande"], keep="first")
     orders["total_amount"] = orders["quantite"] * orders["prix_unitaire"]
-    return orders_df  
+    return orders   

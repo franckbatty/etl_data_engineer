@@ -1,43 +1,43 @@
-# importation du module
+
+# Importation de Pandas pour la manipulation des données
 import pandas as pd
 
-# Fonction extract data
-def extract_data(filepath: object, select_cols: list, rename_cols: dict) -> object:
+
+# Fonction d'extraction des données depuis un fichier CSV
+def extract_data(filepath: str, select_cols: list, rename_cols: dict) -> pd.DataFrame:
     """
-       :filepath: Chemin du fichier CSV (de type chaîne de caractères).
-       :select_cols : liste des colonnes à sélectionner à partir du fichier CSV.
-       rename_cols : Dictionnaire pour renommer les colonnes sélectionnées.
+    Extrait les données d'un fichier CSV, sélectionne les colonnes
+    demandées et les renomme.
+
+    Args:
+        filepath (str): Chemin du fichier CSV.
+        select_cols (list): Liste des colonnes à sélectionner.
+        rename_cols (dict): Dictionnaire de renommage des colonnes.
+
+    Returns:
+        pd.DataFrame: DataFrame contenant les données extraites.
+
+    Raises:
+        FileNotFoundError: Si le fichier CSV est introuvable.
+        ValueError: Si une colonne demandée est absente.
     """
-    try:
-        # Le bloc try contient le code qui peut potentiellement causer des erreurs
-        # Lire le CSV fichier
-        df = pd.read_csv(filepath)
-        df = df[select_cols]
-        df = df.rename(columns=rename_cols)
 
-    # Ce bloc capture l'erreur FileNotFoundError, qui se produit si le fichier spécifié par filepath
-    #  n'est pas trouvé. L'erreur est assignée à la variable e et un message d'erreur est imprimé.
-    except FileNotFoundError as e:
-        print(f"Error: {e}")
+    # Lecture du fichier CSV
+    df = pd.read_csv(filepath) 
 
-    # Ce bloc capture toutes les autres exceptions qui ne sont pas spécifiquement gérées 
-    # par les blocs except précédents
-    except Exception as e:
-        print(f"Error: {e}")
+    # Vérification de la présence des colonnes demandées
+    missing_cols = [col for col in select_cols if col not in df.columns]
 
+    if missing_cols:
+        raise ValueError(
+            f"Colonnes introuvables dans le fichier CSV : {missing_cols}"
+        )
+
+    # Sélection des colonnes demandées
+    df = df[select_cols]
+
+    # Renommage des colonnes
+    df = df.rename(columns=rename_cols)
+
+    # Retour du DataFrame extrait et préparé
     return df
-
-'''
-except FileNotFoundError as e: : Ce bloc capture l'erreur FileNotFoundError, 
-qui se produit si le fichier spécifié par filepath n'est pas trouvé. 
-L'erreur est assignée à la variable e et un message d'erreur est imprimé.
-
-print(f"Error: {e}") : Cette ligne imprime le message d'erreur lié à l'exception FileNotFoundError.
-
-except Exception as e: : Ce bloc capture toutes les autres exceptions qui ne sont pas 
-spécifiquement gérées par les blocs except précédents. Cela permet de gérer toute autre 
-erreur non prévue. L'erreur est assignée à la variable e et un message d'erreur est imprimé.
-
-print(f"Error: {e}") : Cette ligne imprime le message d'erreur lié à toute autre exception 
-non spécifiée.
-'''

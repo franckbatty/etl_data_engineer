@@ -1,4 +1,8 @@
 
+# ============================================================
+# IMPORTATION DES MODULES
+# ============================================================
+
 import pandas as pd
 from unittest.mock import patch, MagicMock
 
@@ -6,11 +10,36 @@ from etl.load import load_data
 
 
 # ============================================================
+# CONFIGURATION SIMULÉE POUR LES TESTS
+# ============================================================
+
+# Création d'une fausse configuration PostgreSQL.
+# Aucune véritable connexion à la base de données ne sera établie.
+
+MOCK_CONFIG = {
+    "postgresql": {
+        "host": "localhost",
+        "port": 5432,
+        "database_name": "test_db",
+        "username": "test_user",
+        "password": "test_password"
+    },
+
+    # Requête SQL simulée pour la création du schéma.
+    "schema_create_PSQL": "CREATE SCHEMA IF NOT EXISTS etl_dw;"
+}
+
+
+# ============================================================
 # TEST 1 : CHARGEMENT RÉUSSI DES DONNÉES
 # ============================================================
 
+@patch("etl.load.load_config")
 @patch("etl.load.psycopg2.connect")
-def test_load_data_success(mock_connect):
+def test_load_data_success(mock_connect, mock_load_config):
+
+    # Configuration simulée.
+    mock_load_config.return_value = MOCK_CONFIG
 
     # Création d'un faux curseur PostgreSQL.
     mock_cursor = MagicMock()
@@ -35,7 +64,10 @@ def test_load_data_success(mock_connect):
         "INSERT INTO clients VALUES (%s, %s)"
     )
 
-    # Vérification de la connexion.
+    # Vérification du chargement de la configuration.
+    mock_load_config.assert_called_once()
+
+    # Vérification de la connexion PostgreSQL.
     mock_connect.assert_called_once()
 
     # Vérification de l'exécution des requêtes SQL.
@@ -54,8 +86,12 @@ def test_load_data_success(mock_connect):
 # TEST 2 : ANNULATION DE LA TRANSACTION EN CAS D'ERREUR
 # ============================================================
 
+@patch("etl.load.load_config")
 @patch("etl.load.psycopg2.connect")
-def test_load_data_rollback(mock_connect):
+def test_load_data_rollback(mock_connect, mock_load_config):
+
+    # Configuration simulée.
+    mock_load_config.return_value = MOCK_CONFIG
 
     # Création d'un faux curseur PostgreSQL.
     mock_cursor = MagicMock()
@@ -104,14 +140,15 @@ def test_load_data_rollback(mock_connect):
         # Si aucune erreur n'est déclenchée, le test échoue.
         assert False, "Une RuntimeError était attendue"
 
+    # Vérification du chargement de la configuration.
+    mock_load_config.assert_called_once()
+
     # Vérification de l'annulation de la transaction.
     mock_conn.rollback.assert_called_once()
 
     # Vérification que la transaction n'a pas été validée.
     mock_conn.commit.assert_not_called()
 
-    # Vérification de la fermeture du curseur.
+    # Vérification de la fermeture des ressources.
     mock_cursor.close.assert_called_once()
-
-    # Vérification de la fermeture de la connexion.
     mock_conn.close.assert_called_once()

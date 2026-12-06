@@ -10,29 +10,48 @@ from pathlib import Path
 
 '''
 - Le module psycopg2 est un adaptateur PostgreSQL pour Python.
-  Il permet à Python de se connecter et d'interagir avec une
-  base de données PostgreSQL.
+  Il permet de se connecter à une base de données PostgreSQL
+  et d'exécuter des requêtes SQL.
 
 - Le module yaml permet de lire et de manipuler les fichiers
-  au format YAML.
+  de configuration au format YAML.
 
 - Le module pathlib permet de manipuler les chemins d'accès
-  aux fichiers de manière fiable.
+  aux fichiers de manière fiable et indépendante du système.
 '''
 
 
 # ============================================================
-# CHARGEMENT DU FICHIER DE CONFIGURATION YAML
+# CONFIGURATION DU CHEMIN DU FICHIER YAML
 # ============================================================
 
 # Récupération du chemin absolu du dossier racine du projet.
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config.yaml"
 
-# Ouverture du fichier config.yaml en mode lecture.
-with open(CONFIG_PATH, 'r', encoding='utf-8') as file:
 
-    # Lecture du contenu YAML et conversion en dictionnaire Python.
-    config_data = yaml.safe_load(file)
+# ============================================================
+# FONCTION DE CHARGEMENT DE LA CONFIGURATION YAML
+# ============================================================
+
+def load_config():
+
+    '''
+    Cette fonction permet de charger les paramètres de
+    configuration contenus dans le fichier config.yaml.
+
+    Retour :
+        dict : dictionnaire contenant les paramètres de
+               connexion PostgreSQL et les commandes SQL.
+    '''
+
+    # Ouverture du fichier config.yaml en mode lecture.
+    with open(CONFIG_PATH, 'r', encoding='utf-8') as file:
+
+        # Lecture du contenu YAML et conversion en dictionnaire Python.
+        config_data = yaml.safe_load(file)
+
+    # Retour du dictionnaire de configuration.
+    return config_data
 
 
 '''
@@ -56,10 +75,15 @@ Retour :
 def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
 
     # --------------------------------------------------------
-    # 1. RÉCUPÉRATION DES PARAMÈTRES DE CONNEXION
+    # 1. CHARGEMENT DE LA CONFIGURATION
     # --------------------------------------------------------
 
-    # Récupération des paramètres PostgreSQL depuis config.yaml.
+    # Chargement du fichier YAML au moment de l'exécution.
+    # Cela évite de rechercher config.yaml dès l'importation
+    # du module, notamment lors de l'exécution des tests.
+    config_data = load_config()
+
+    # Récupération des paramètres de connexion PostgreSQL.
     postgres_config = config_data['postgresql']
 
 
@@ -67,6 +91,9 @@ def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
     # 2. CONNEXION À LA BASE DE DONNÉES POSTGRESQL
     # --------------------------------------------------------
 
+    # Initialisation des objets de connexion et du curseur.
+    # Ces variables permettent de fermer proprement les
+    # ressources, même si une erreur survient.
     conn = None
     cursor = None
 
@@ -105,10 +132,13 @@ def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
         # 5. INSERTION DES DONNÉES
         # ----------------------------------------------------
 
-        # Parcours de chaque ligne du DataFrame sans récupérer l'index.
+        # Parcours de chaque ligne du DataFrame sans récupérer
+        # l'index, afin de transmettre uniquement les valeurs.
         for row in df.itertuples(index=False, name=None):
 
             # Insertion des valeurs dans PostgreSQL.
+            # Les paramètres SQL sont transmis séparément
+            # pour éviter de construire manuellement la requête.
             cursor.execute(insert_PSQL, row)
 
 
@@ -120,6 +150,7 @@ def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
         # et de l'insertion des données.
         conn.commit()
 
+        # Affichage du nombre de lignes chargées.
         print(
             f"{len(df)} lignes chargées avec succès "
             f"dans la table PostgreSQL."
@@ -129,9 +160,11 @@ def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
     except Exception as e:
 
         # Annulation de toutes les opérations en cas d'erreur.
+        # Cela permet de préserver la cohérence des données.
         if conn is not None:
             conn.rollback()
 
+        # Propagation de l'erreur sous forme de RuntimeError.
         raise RuntimeError(
             f"Erreur lors du chargement des données : {e}"
         ) from e
@@ -143,10 +176,10 @@ def load_data(df, create_PSQL: str, insert_PSQL: str) -> None:
         # 7. FERMETURE DES RESSOURCES
         # ----------------------------------------------------
 
-        # Fermeture du curseur.
+        # Fermeture du curseur s'il a été créé.
         if cursor is not None:
             cursor.close()
 
-        # Fermeture de la connexion PostgreSQL.
+        # Fermeture de la connexion si elle a été établie.
         if conn is not None:
             conn.close()

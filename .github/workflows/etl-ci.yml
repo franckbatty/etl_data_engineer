@@ -1,0 +1,39 @@
+
+name: ETL - CI
+
+# Déclenchement automatique du workflow
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  tests:
+    name: Tests automatisés ETL
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupération du code source
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      # 2. Installation de Python
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3. Installation des dépendances
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      # 4. Exécution des tests
+      - name: Exécuter les tests
+        run: |
+          python -m pytest tests/ -v
